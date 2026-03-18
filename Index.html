@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solution Learning Sight | Elite Master Edition (Full Restore)</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --sls-blue: #004a99; --sls-gold: #ffcc00; --sidebar-bg: #ffffff;
+            --body-bg: #f8fafc; --text-main: #1e293b; --card-bg: #ffffff;
+            --sidebar-width: 260px; --border-color: #e2e8f0;
+        }
+
+        /* THEMES */
+        body.dark-mode {
+            --sls-blue: #1e293b; --sls-gold: #ffcc00; --sidebar-bg: #0f172a;
+            --body-bg: #020617; --text-main: #f1f5f9; --card-bg: #1e293b;
+            --border-color: #334155;
+        }
+
+        body.high-contrast {
+            --sls-blue: #000000; --sls-gold: #ffff00; --sidebar-bg: #000000;
+            --body-bg: #000000; --text-main: #ffffff; --card-bg: #000000;
+            --border-color: #ffffff;
+        }
+
+        * { box-sizing: border-box; transition: background 0.2s, color 0.2s; }
+        body { margin: 0; font-family: 'Inter', sans-serif; background: var(--body-bg); color: var(--text-main); overflow-x: hidden; }
+
+        .hero-banner {
+            width: 100%; height: 250px;
+            background: linear-gradient(rgba(0, 74, 153, 0.5), rgba(0, 74, 153, 0.5)), 
+                        url('https://images.unsplash.com/photo-1503676260728-1c00da094a0b?q=80&w=1600&auto=format&fit=crop');
+            background-size: cover; background-position: center; border-radius: 15px;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            color: white; text-align: center; margin-bottom: 25px; box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        #login-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, rgba(0, 74, 153, 0.9), rgba(15, 23, 42, 0.95));
+            display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 5000;
+        }
+        .login-box { background: white; padding: 40px; border-radius: 20px; color: #333; width: 420px; text-align: center; }
+
+        .top-nav { background: var(--sls-blue); color: white; display: flex; justify-content: space-between; padding: 0 30px; align-items: center; height: 75px; position: sticky; top: 0; z-index: 100; border-bottom: 2px solid var(--sls-gold); }
+        .sidebar { width: var(--sidebar-width); background: var(--sidebar-bg); height: calc(100vh - 75px); position: fixed; border-right: 1px solid var(--border-color); display: flex; flex-direction: column; justify-content: space-between; padding-top: 20px; }
+        .content-area { margin-left: var(--sidebar-width); padding: 40px; }
+
+        .tool-list { list-style: none; padding: 0; }
+        .tool-list li { padding: 12px 25px; cursor: pointer; display: flex; align-items: center; gap: 15px; color: var(--text-main); font-weight: 500; border-radius: 0 30px 30px 0; margin-bottom: 5px; opacity: 0.8; }
+        .tool-list li.active, .tool-list li:hover { background: var(--sls-blue); color: white; opacity: 1; border-left: 4px solid var(--sls-gold); }
+        .logout-btn-nav { color: #ff4444 !important; border-top: 1px solid var(--border-color); padding-top: 20px !important; }
+
+        .card { background: var(--card-bg); border-radius: 15px; padding: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 25px; border: 1px solid var(--border-color); }
+        .btn { padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; justify-content: center;}
+        .btn-primary { background: var(--sls-blue); color: white; border: 1px solid var(--sls-gold); }
+        .btn-gold { background: var(--sls-gold); color: #000; }
+        .btn-danger { background: #ef4444; color: white; padding: 5px 10px; font-size: 0.8rem; }
+        .btn-edit { background: #3b82f6; color: white; padding: 5px 10px; font-size: 0.8rem; }
+        .btn-bulk { background: #7f1d1d; color: white; margin-top: 10px; }
+        
+        input, select, textarea { width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 10px; margin-top: 8px; background: var(--card-bg); color: var(--text-main); }
+        .view-section { display: none; }
+        .view-section.active { display: block; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border-color); }
+
+        .chart-container { display: flex; gap: 20px; align-items: center; padding: 15px; background: var(--body-bg); border-radius: 12px; margin-bottom: 20px; }
+        .chart-bar { flex-grow: 1; height: 20px; background: #e2e8f0; border-radius: 10px; overflow: hidden; display: flex; }
+        .pass-fill { background: #22c55e; height: 100%; transition: width 0.5s ease; }
+        .fail-fill { background: #ef4444; height: 100%; transition: width 0.5s ease; }
+
+        .search-container { display: flex; gap: 10px; margin-bottom: 20px; align-items: flex-end; }
+        .search-box-wrapper { position: relative; flex-grow: 1; }
+        .search-box-wrapper i { position: absolute; left: 15px; top: 22px; color: var(--text-main); opacity: 0.5; }
+        .search-box-wrapper input { padding-left: 45px; }
+
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .status-badge { padding: 5px 10px; border-radius: 20px; font-size: 0.8rem; cursor: pointer; font-weight: bold; }
+        .status-pending { background: #fee2e2; color: #ef4444; }
+        .status-completed { background: #dcfce7; color: #22c55e; }
+
+        @media print {
+            .sidebar, .top-nav, .btn, .hero-banner, .search-container, .action-col, .btn-bulk { display: none !important; }
+            .content-area { margin-left: 0; padding: 0; width: 100%; }
+            .view-section { display: none !important; }
+            #view-grades.active { display: block !important; }
+            .card { box-shadow: none; border: 1px solid #000; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="login-overlay">
+        <h1 style="color:white; font-size: 3.5rem;"><i class="fas fa-lightbulb"></i> SOLUTION</h1>
+        <div class="login-box">
+            <h2>Welcome Back</h2>
+            <input type="text" id="username" placeholder="Full Name">
+            <select id="userRole">
+                <option value="student">Student Account</option>
+                <option value="teacher">Teacher Account</option>
+            </select>
+            <button class="btn btn-primary" style="width:100%; margin-top:20px;" onclick="handleLogin()">Login</button>
+        </div>
+    </div>
+
+    <div id="main-dashboard" style="display:none;">
+        <nav class="top-nav">
+            <div style="font-weight: 800;">SOLUTION <span style="color:var(--sls-gold)">LEARNING SIGHT</span></div>
+            <div id="user-display"></div>
+        </nav>
+
+        <div class="app-wrapper" style="display:flex;">
+            <aside class="sidebar">
+                <ul class="tool-list">
+                    <li onclick="switchView('view-home', this)" class="active"><i class="fas fa-th-large"></i> Dashboard</li>
+                    <li id="li-desk" onclick="switchView('view-desk', this)"><i class="fas fa-chalkboard-teacher"></i> Teacher Desk</li>
+                    <li onclick="switchView('view-courses', this)"><i class="fas fa-book"></i> GES Courses</li>
+                    <li onclick="switchView('view-quiz-hub', this)"><i class="fas fa-stopwatch"></i> Quiz Hub</li>
+                    <li onclick="switchView('view-res', this)"><i class="fas fa-copy"></i> Assignments</li>
+                    <li onclick="switchView('view-grades', this)"><i class="fas fa-poll"></i> Results Hub</li>
+                    <li onclick="switchView('view-calc', this)"><i class="fas fa-calculator"></i> Grade Calc</li>
+                    <li onclick="switchView('view-help', this)"><i class="fas fa-robot"></i> AI Help</li>
+                    <li onclick="switchView('view-settings', this)"><i class="fas fa-cog"></i> Settings</li>
+                </ul>
+                <ul class="tool-list">
+                    <li onclick="handleLogout()" class="logout-btn-nav"><i class="fas fa-sign-out-alt"></i> Logout</li>
+                </ul>
+            </aside>
+
+            <main class="content-area">
+                
+                <section id="view-home" class="view-section active">
+                    <div class="hero-banner">
+                        <h1>Ignite Your Potential</h1>
+                        <p>Master Edition | Full Integration</p>
+                    </div>
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px;">
+                        <div class="card" style="text-align:center;">
+                            <h4>Study Timer</h4>
+                            <div style="font-size:2.5rem; font-weight:800;" id="timer">25:00</div>
+                            <button class="btn btn-primary" onclick="startTimer()">Start</button>
+                            <button class="btn btn-gold" onclick="resetTimer()">Reset</button>
+                        </div>
+                        <div class="card">
+                            <h4>Daily Quote</h4>
+                            <p id="quote-display">"Consistency is the companion of success."</p>
+                            <button class="btn btn-primary" onclick="newQuote()">New Quote</button>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="view-desk" class="view-section">
+                    <h2>Teacher Administration</h2>
+                    <div class="card">
+                        <h3>Gradebook Entry</h3>
+                        <div class="toggle-switch" style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                            <input type="checkbox" id="autoGradeToggle" checked style="width:auto; margin-top:0;">
+                            <label for="autoGradeToggle"><b>Enable Auto-Grade</b> (Pass ≥ 50%)</label>
+                        </div>
+                        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px;">
+                            <input id="resName" placeholder="Student Name">
+                            <input id="resSub" placeholder="Subject">
+                            <input type="number" id="resScore" placeholder="Score %">
+                        </div>
+                        <button class="btn btn-primary" style="margin-top:10px" onclick="publishGrade()">Post Score</button>
+                    </div>
+                    <div class="card">
+                        <h3>Publish Assignment</h3>
+                        <input id="manualTitle" placeholder="Assignment Title">
+                        <textarea id="manualContent" placeholder="Instructions & Details..."></textarea>
+                        <button class="btn btn-primary" style="margin-top:10px" onclick="syncData()">Publish to Student Hub</button>
+                    </div>
+                </section>
+
+                <section id="view-courses" class="view-section">
+                    <h2>GES Courses & Resources</h2>
+                    <div class="grid-3">
+                        <div class="card"><h4>Mathematics</h4><p>Core & Elective</p><a href="https://www.khanacademy.org/math" target="_blank" class="btn btn-primary">Open Library</a></div>
+                        <div class="card"><h4>Integrated Science</h4><p>Biology, Chemistry, Physics</p><a href="https://nptel.ac.in/" target="_blank" class="btn btn-primary">Open Science</a></div>
+                        <div class="card"><h4>English Language</h4><p>Grammar & Literature</p><a href="https://learnenglish.britishcouncil.org/" target="_blank" class="btn btn-primary">Open English</a></div>
+                        <div class="card"><h4>Social Studies</h4><p>Environment & Governance</p><a href="https://phet.colorado.edu/" target="_blank" class="btn btn-primary">Open Resources</a></div>
+                        <div class="card"><h4>ICT / Computing</h4><p>Programming & Literacy</p><a href="https://code.org/" target="_blank" class="btn btn-primary">Start Coding</a></div>
+                        <div class="card"><h4>Creative Arts</h4><p>Design & Culture</p><a href="https://artsandculture.google.com/" target="_blank" class="btn btn-primary">Explore Arts</a></div>
+                    </div>
+                </section>
+
+                <section id="view-quiz-hub" class="view-section">
+                    <h2>Quiz Hub & AI Practice</h2>
+                    <div class="grid-3">
+                        <div class="card"><h4>AI Quiz Maker</h4><p>Generate from text</p><a href="https://questgen.ai/" target="_blank" class="btn btn-gold">Questgen AI</a></div>
+                        <div class="card"><h4>Quizizz</h4><p>Gamified Practice</p><a href="https://quizizz.com/join" target="_blank" class="btn btn-primary">Join Quiz</a></div>
+                        <div class="card"><h4>Kahoot!</h4><p>Live Competitions</p><a href="https://kahoot.it/" target="_blank" class="btn btn-primary">Join Kahoot</a></div>
+                        <div class="card"><h4>Google Gemini</h4><p>Personal Tutor</p><a href="https://gemini.google.com" target="_blank" class="btn btn-gold">Ask AI</a></div>
+                        <div class="card"><h4>ChatGPT</h4><p>Explanations</p><a href="https://chatgpt.com" target="_blank" class="btn btn-gold">Open GPT</a></div>
+                    </div>
+                </section>
+
+                <section id="view-grades" class="view-section">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <h2>Results Hub</h2>
+                        <div style="display:flex; gap:10px;">
+                            <button class="btn btn-gold" onclick="sortResults()"><i class="fas fa-sort-numeric-down-alt"></i> Rank by Score</button>
+                            <button class="btn btn-primary" onclick="exportToCSV()"><i class="fas fa-file-excel"></i> Export CSV</button>
+                            <button class="btn btn-gold" onclick="window.print()"><i class="fas fa-print"></i> Print Report</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h4>Pass/Fail Distribution</h4>
+                        <div class="chart-container">
+                            <span id="pass-label" style="font-weight:bold; color:#22c55e;">Pass: 0%</span>
+                            <div class="chart-bar">
+                                <div id="pass-width" class="pass-fill" style="width: 0%"></div>
+                                <div id="fail-width" class="fail-fill" style="width: 0%"></div>
+                            </div>
+                            <span id="fail-label" style="font-weight:bold; color:#ef4444;">Fail: 0%</span>
+                        </div>
+                        <button id="bulkDeleteBtn" class="btn btn-bulk" onclick="bulkDeleteResults()">
+                            <i class="fas fa-trash-sweep"></i> Clear All Data
+                        </button>
+                    </div>
+
+                    <div class="search-container">
+                        <div class="search-box-wrapper">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="studentSearch" placeholder="Search by name..." onkeyup="filterResults()">
+                        </div>
+                        <div style="min-width: 180px;">
+                            <select id="passFailFilter" onchange="filterResults()">
+                                <option value="all">Show All Status</option>
+                                <option value="Pass">Passed Only</option>
+                                <option value="Fail">Failed Only</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <table id="resultsTable">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Subject</th>
+                                    <th>Score</th>
+                                    <th>Status</th>
+                                    <th class="action-col">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="grade-table-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section id="view-res" class="view-section">
+                    <h2>Assignments & Tasks</h2>
+                    <div id="assignment-list"></div>
+                </section>
+
+                <section id="view-calc" class="view-section">
+                    <h2>Grade Calculator</h2>
+                    <div class="card">
+                        <input type="number" id="sc1" placeholder="Class Score (e.g. 30)">
+                        <input type="number" id="sc2" placeholder="Exam Score (e.g. 70)">
+                        <button class="btn btn-primary" style="margin-top:10px;" onclick="doCalc()">Calculate Total</button>
+                        <h3 id="calc-res"></h3>
+                    </div>
+                </section>
+
+                <section id="view-help" class="view-section">
+                    <h2>AI Tutoring Support</h2>
+                    <div class="card" style="text-align:center">
+                        <p>Need help with a topic? Connect with our AI integrated tutors.</p>
+                        <a href="https://gemini.google.com" target="_blank" class="btn btn-gold">Launch Gemini AI</a>
+                    </div>
+                </section>
+
+                <section id="view-settings" class="view-section">
+                    <h2>System Settings</h2>
+                    <div class="card">
+                        <h4>Appearance</h4>
+                        <select id="theme-selector" onchange="changeTheme()">
+                            <option value="light">Light Mode (Default)</option>
+                            <option value="dark">Dark Mode</option>
+                            <option value="high-contrast">High Contrast</option>
+                        </select>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        let assignments = []; let timerInterval;
+
+        function handleLogin() {
+            const n = document.getElementById('username').value;
+            const role = document.getElementById('userRole').value;
+            if(!n) return alert("Enter Name");
+            document.getElementById('login-overlay').style.display = 'none';
+            document.getElementById('main-dashboard').style.display = 'block';
+            document.getElementById('user-display').innerText = `Welcome, ${n}`;
+            if(role === 'student') {
+                document.getElementById('li-desk').style.display = 'none';
+                document.getElementById('bulkDeleteBtn').style.display = 'none';
+                document.querySelectorAll('.action-col').forEach(c => c.style.display = 'none');
+            }
+            updateChart();
+        }
+
+        function handleLogout() { if(confirm("Logout?")) location.reload(); }
+
+        function switchView(id, el) {
+            document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if(el) { document.querySelectorAll('.tool-list li').forEach(li => li.classList.remove('active')); el.classList.add('active'); }
+        }
+
+        function updateChart() {
+            let rows = document.getElementById('grade-table-body').getElementsByTagName('tr');
+            let total = rows.length;
+            if(total === 0) {
+                document.getElementById('pass-width').style.width = "0%"; document.getElementById('fail-width').style.width = "0%";
+                document.getElementById('pass-label').innerText = "Pass: 0%"; document.getElementById('fail-label').innerText = "Fail: 0%";
+                return;
+            }
+            let passes = 0;
+            for(let row of rows) { if(row.cells[3].innerText === "Pass") passes++; }
+            let passPercent = Math.round((passes / total) * 100);
+            let failPercent = 100 - passPercent;
+            document.getElementById('pass-width').style.width = passPercent + "%";
+            document.getElementById('fail-width').style.width = failPercent + "%";
+            document.getElementById('pass-label').innerText = `Pass: ${passPercent}%`;
+            document.getElementById('fail-label').innerText = `Fail: ${failPercent}%`;
+        }
+
+        function bulkDeleteResults() {
+            if(confirm("Delete ALL results?")) {
+                if(confirm("Final Warning: This cannot be undone.")) {
+                    document.getElementById('grade-table-body').innerHTML = "";
+                    updateChart();
+                }
+            }
+        }
+
+        function deleteRow(btn) {
+            if(confirm("Delete this entry?")) {
+                btn.closest('tr').remove();
+                updateChart();
+            }
+        }
+
+        function editRow(btn) {
+            let row = btn.closest('tr');
+            let cells = row.getElementsByTagName('td');
+            let newName = prompt("Edit Name:", cells[0].innerText);
+            let newSub = prompt("Edit Subject:", cells[1].innerText);
+            let newScore = prompt("Edit Score %:", cells[2].innerText.replace('%',''));
+            if (newName && newSub && newScore) {
+                cells[0].innerText = newName; cells[1].innerText = newSub; cells[2].innerText = newScore + '%';
+                const auto = document.getElementById('autoGradeToggle').checked;
+                cells[3].innerText = auto ? (parseFloat(newScore) >= 50 ? 'Pass' : 'Fail') : prompt("Status:", cells[3].innerText);
+                updateChart();
+            }
+        }
+
+        function publishGrade() {
+            const name = document.getElementById('resName').value, sub = document.getElementById('resSub').value, score = document.getElementById('resScore').value, auto = document.getElementById('autoGradeToggle').checked;
+            if(!name || !sub || !score) return alert("Fill all fields");
+            let status = auto ? (score >= 50 ? 'Pass' : 'Fail') : prompt("Status (Pass/Fail):");
+            const table = document.getElementById('grade-table-body');
+            const row = table.insertRow();
+            row.innerHTML = `<td>${name}</td><td>${sub}</td><td>${score}%</td><td>${status}</td><td class="action-col"><button class="btn btn-edit" onclick="editRow(this)"><i class="fas fa-edit"></i></button> <button class="btn btn-danger" onclick="deleteRow(this)"><i class="fas fa-trash"></i></button></td>`;
+            updateChart(); alert("Results Updated!");
+        }
+
+        function sortResults() {
+            let table = document.getElementById("grade-table-body");
+            let rows = Array.from(table.rows);
+            rows.sort((a, b) => parseFloat(b.cells[2].innerText) - parseFloat(a.cells[2].innerText));
+            rows.forEach(row => table.appendChild(row));
+        }
+
+        function filterResults() {
+            let nameInput = document.getElementById("studentSearch").value.toUpperCase();
+            let statusFilter = document.getElementById("passFailFilter").value;
+            let tr = document.getElementById("resultsTable").getElementsByTagName("tr");
+            for (let i = 1; i < tr.length; i++) {
+                let nameTd = tr[i].getElementsByTagName("td")[0], statusTd = tr[i].getElementsByTagName("td")[3];
+                let matchesName = (nameTd && nameTd.innerText.toUpperCase().indexOf(nameInput) > -1);
+                let matchesStatus = (statusFilter === "all" || (statusTd && statusTd.innerText === statusFilter));
+                tr[i].style.display = (matchesName && matchesStatus) ? "" : "none";
+            }
+        }
+
+        function syncData() {
+            const t = document.getElementById('manualTitle').value, c = document.getElementById('manualContent').value;
+            if(!t) return alert("Enter Title");
+            assignments.push({ t, c });
+            document.getElementById('assignment-list').innerHTML = assignments.map(a => `<div class="card"><div style="display:flex; justify-content:space-between;"><h3>${a.t}</h3><span class="status-badge status-pending" onclick="toggleStatus(this)">Pending</span></div><p>${a.c}</p></div>`).join("");
+            alert("Published!");
+        }
+
+        function toggleStatus(btn) {
+            const isPending = btn.innerText === "Pending";
+            btn.innerText = isPending ? "Completed" : "Pending";
+            btn.className = `status-badge ${isPending ? 'status-completed' : 'status-pending'}`;
+        }
+
+        function exportToCSV() {
+            let csv = [];
+            let rows = document.querySelectorAll("#resultsTable tr");
+            for (let i = 0; i < rows.length; i++) {
+                let row = [], cols = rows[i].querySelectorAll("td:not(.action-col), th:not(.action-col)");
+                for (let j = 0; j < cols.length; j++) row.push(cols[j].innerText);
+                csv.push(row.join(","));
+            }
+            let link = document.createElement("a");
+            link.setAttribute("href", "data:text/csv;charset=utf-8," + encodeURIComponent(csv.join("\n")));
+            link.setAttribute("download", "student_results.csv"); link.click();
+        }
+
+        function changeTheme() { document.body.className = document.getElementById('theme-selector').value === 'light' ? '' : document.getElementById('theme-selector').value; }
+        function doCalc() { document.getElementById('calc-res').innerText = `Total: ${ (parseFloat(document.getElementById('sc1').value)||0) + (parseFloat(document.getElementById('sc2').value)||0) }%`; }
+        function startTimer() { clearInterval(timerInterval); let t = 25*60; timerInterval = setInterval(() => { let m = Math.floor(t/60), s = t%60; document.getElementById('timer').innerText = `${m}:${s<10?'0':''}${s}`; if(t-- <= 0) clearInterval(timerInterval); }, 1000); }
+        function resetTimer() { clearInterval(timerInterval); document.getElementById('timer').innerText = "25:00"; }
+        function newQuote() { const qs = ["Dream it. Do it.", "Focus.", "Knowledge is power."]; document.getElementById('quote-display').innerText = qs[Math.floor(Math.random()*qs.length)]; }
+    </script>
+</body>
+</html>
